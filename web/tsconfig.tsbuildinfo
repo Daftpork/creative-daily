@@ -1,0 +1,1 @@
+{"root":["./src/app.tsx","./src/main.tsx","./src/components/filterbar.tsx","./src/components/footerbar.tsx","./src/components/gallerycard.tsx","./src/components/headerbar.tsx","./src/lib/filter.test.ts","./src/lib/filter.ts","./src/lib/storage.ts","./src/lib/theme.ts","./src/lib/types.ts"],"version":"5.9.3"}

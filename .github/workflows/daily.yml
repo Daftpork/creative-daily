@@ -1,0 +1,128 @@
+name: Creative Daily
+
+on:
+  schedule:
+    # UTC 周日～周四 23:53 = 北京时间周一～周五 07:53（避开整点拥堵，准点落在 08:00 前后）
+    - cron: "53 23 * * 0-4"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "试跑（不发送 Bark 通知）"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: creative-daily
+  cancel-in-progress: false
+
+jobs:
+  collect-and-build:
+    runs-on: ubuntu-latest
+    outputs:
+      date: ${{ steps.collect.outputs.date }}
+      new_count: ${{ steps.collect.outputs.new_count }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -e .
+
+      - name: Collect feeds, cache WebP thumbs & enrich
+        id: collect
+        env:
+          LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+          LLM_BASE_URL: ${{ secrets.LLM_BASE_URL }}
+          LLM_MODEL: ${{ secrets.LLM_MODEL }}
+          LLM_FALLBACK_API_KEY: ${{ secrets.LLM_FALLBACK_API_KEY }}
+          LLM_FALLBACK_BASE_URL: ${{ secrets.LLM_FALLBACK_BASE_URL }}
+          LLM_FALLBACK_MODEL: ${{ secrets.LLM_FALLBACK_MODEL }}
+          YUYU_API_KEY: ${{ secrets.YUYU_API_KEY }}
+          YUYU_BASE_URL: ${{ secrets.YUYU_BASE_URL }}
+          YUYU_MODEL: ${{ secrets.YUYU_MODEL }}
+          LIAOBOTS_API_KEY: ${{ secrets.LIAOBOTS_API_KEY }}
+          LIAOBOTS_BASE_URL: ${{ secrets.LIAOBOTS_BASE_URL }}
+          LIAOBOTS_MODEL: ${{ secrets.LIAOBOTS_MODEL }}
+        run: python -m src.main --no-notify
+
+      - name: Commit archive & state
+        run: |
+          git config user.name "creative-daily-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/ state/ || true
+          git diff --cached --quiet && echo "No archive changes to commit" && exit 0
+          git commit -m "chore(daily): archive ${{ steps.collect.outputs.date }} (+${{ steps.collect.outputs.new_count }}) [skip ci]"
+          git pull --rebase --autostash origin ${{ github.ref_name }} || true
+          git push
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build HeroUI static gallery
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          touch dist/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy-pages:
+    needs: collect-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    outputs:
+      page_url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
+
+  notify-bark:
+    needs: [collect-and-build, deploy-pages]
+    if: ${{ needs.collect-and-build.outputs.new_count != '0' && inputs.dry_run != true }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout latest archive
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -e .
+
+      - name: Send Bark push notification
+        env:
+          BARK_URL: ${{ secrets.BARK_URL }}
+          BARK_KEY: ${{ secrets.BARK_KEY }}
+          BARK_SERVER: ${{ secrets.BARK_SERVER }}
+          BARK_GROUP: ${{ vars.BARK_GROUP }}
+          BARK_SOUND: ${{ vars.BARK_SOUND }}
+          BARK_ICON: ${{ vars.BARK_ICON }}
+          SITE_URL: ${{ vars.SITE_URL || needs.deploy-pages.outputs.page_url }}
+        run: python -m src.main --notify-only --date "${{ needs.collect-and-build.outputs.date }}"

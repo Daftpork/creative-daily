@@ -1,0 +1,131 @@
+{
+  "folder_name": "创意审美设计",
+  "categories": [
+    "视觉艺术",
+    "设计与插画",
+    "摄影与时尚",
+    "短片与动画",
+    "影像与文化"
+  ],
+  "sources": [
+    {
+      "id": "colossal",
+      "name": "Colossal",
+      "home_url": "https://www.thisiscolossal.com/",
+      "type": "rss",
+      "feed_url": "https://www.thisiscolossal.com/feed/",
+      "default_category": "视觉艺术",
+      "media_type": "article"
+    },
+    {
+      "id": "itsnicethat",
+      "name": "It's Nice That",
+      "home_url": "https://www.itsnicethat.com/",
+      "type": "rss",
+      "feed_url": "https://feeds.feedburner.com/itsnicethat/SlXC",
+      "default_category": "设计与插画",
+      "media_type": "article"
+    },
+    {
+      "id": "ignant-art",
+      "name": "IGNANT Art",
+      "home_url": "https://www.ignant.com/category/art/",
+      "type": "rss",
+      "feed_url": "https://www.ignant.com/category/art/feed/",
+      "default_category": "视觉艺术",
+      "media_type": "article"
+    },
+    {
+      "id": "elephant",
+      "name": "Elephant Magazine",
+      "home_url": "https://elephant.art/",
+      "type": "rss",
+      "feed_url": "https://elephant.art/feed/",
+      "default_category": "视觉艺术",
+      "media_type": "article",
+      "fetch_og_image": true
+    },
+    {
+      "id": "another",
+      "name": "AnOther Magazine",
+      "home_url": "https://www.anothermag.com/",
+      "type": "rss",
+      "feed_url": "https://www.anothermag.com/feed",
+      "default_category": "摄影与时尚",
+      "media_type": "article"
+    },
+    {
+      "id": "nowness",
+      "name": "NOWNESS",
+      "home_url": "https://www.nowness.com/",
+      "type": "rss",
+      "feed_url": "https://www.nowness.com/rss",
+      "default_category": "影像与文化",
+      "media_type": "video"
+    },
+    {
+      "id": "onepointfour",
+      "name": "Onepointfour",
+      "home_url": "https://www.onepointfour.co/",
+      "type": "rss",
+      "feed_url": "https://www.onepointfour.co/feed/",
+      "default_category": "短片与动画",
+      "media_type": "video"
+    },
+    {
+      "id": "shortoftheweek",
+      "name": "Short of the Week",
+      "home_url": "https://www.shortoftheweek.com/",
+      "type": "rss",
+      "feed_url": "https://www.shortoftheweek.com/feed/",
+      "default_category": "短片与动画",
+      "media_type": "video"
+    },
+    {
+      "id": "aeon-videos",
+      "name": "Aeon Videos",
+      "home_url": "https://aeon.co/videos",
+      "type": "rss",
+      "feed_url": "https://aeon.co/videos/feed.rss",
+      "default_category": "影像与文化",
+      "media_type": "video"
+    },
+    {
+      "id": "le-cinema-club",
+      "name": "Le Cinéma Club",
+      "home_url": "https://www.lecinemaclub.com/now-showing/variety/",
+      "type": "page_og",
+      "page_url": "https://www.lecinemaclub.com/",
+      "default_category": "短片与动画",
+      "media_type": "video",
+      "optional": true
+    },
+    {
+      "id": "booooooom",
+      "name": "BOOOOOOOM",
+      "home_url": "https://www.booooooom.com/",
+      "type": "manual_link",
+      "default_category": "视觉艺术",
+      "media_type": "article",
+      "note": "站点启用 Cloudflare 验证，保留直达入口"
+    },
+    {
+      "id": "booooooom-tv",
+      "name": "BOOOOOOOM TV",
+      "home_url": "https://tv.booooooom.com/",
+      "type": "manual_link",
+      "default_category": "短片与动画",
+      "media_type": "video",
+      "note": "站点启用 Cloudflare 验证，保留直达入口"
+    },
+    {
+      "id": "directors-library",
+      "name": "DIRECTORS' LIBRARY",
+      "home_url": "https://directorslibrary.com/",
+      "type": "manual_link",
+      "default_category": "短片与动画",
+      "media_type": "video",
+      "note": "站点启用 Cloudflare 验证，保留直达入口"
+    }
+  ]
+}

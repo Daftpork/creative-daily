@@ -1,0 +1,17 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+
+# Node / Vite
+web/node_modules/
+web/dist/
+web/public/data/
+web/public/thumbs/
+
+# Secrets & OS
+.env
+.DS_Store
+*.log
