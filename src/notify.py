@@ -6,22 +6,47 @@ import logging
 import os
 from collections import Counter
 from typing import Any
+from urllib.parse import urlparse
 
 import httpx
 
 logger = logging.getLogger("creative_daily.notify")
 
 
+def normalize_bark_endpoint(raw: str, default_server: str = "https://api.day.app") -> str | None:
+    """兼容各种常见的 Bark 粘贴格式：完整 URL、带示例后缀的 URL、缺 https:// 的地址或纯 Key。"""
+    val = (raw or "").strip().strip("/")
+    if not val:
+        return None
+    server = (default_server or "https://api.day.app").strip().rstrip("/")
+    if not server.startswith(("http://", "https://")):
+        server = f"https://{server}"
+
+    if val.startswith(("http://", "https://")):
+        candidate = val
+    elif "/" in val and "." in val.split("/", 1)[0]:
+        candidate = f"https://{val}"
+    else:
+        return f"{server}/{val}"
+
+    parsed = urlparse(candidate)
+    path_parts = [p for p in parsed.path.split("/") if p]
+    if not path_parts:
+        return None
+    # Bark POST JSON 端点为 <scheme>://<host>/<device_key>（去掉用户误粘贴的示例路径）
+    return f"{parsed.scheme}://{parsed.netloc}/{path_parts[0]}"
+
+
 def resolve_bark_endpoint() -> str | None:
-    """支持直接配完整 BARK_URL，或配 BARK_KEY + 可选 BARK_SERVER。"""
-    full_url = os.getenv("BARK_URL", "").strip().rstrip("/")
+    """支持直接配 BARK_URL（完整地址或纯 Key），或配 BARK_KEY + 可选 BARK_SERVER。"""
+    server = (os.getenv("BARK_SERVER") or "https://api.day.app").strip().rstrip("/")
+    full_url = os.getenv("BARK_URL", "").strip()
     if full_url:
-        return full_url
-    key = os.getenv("BARK_KEY", "").strip().strip("/")
+        return normalize_bark_endpoint(full_url, default_server=server)
+    key = os.getenv("BARK_KEY", "").strip()
     if not key:
         return None
-    server = (os.getenv("BARK_SERVER") or "https://api.day.app").strip().rstrip("/")
-    return f"{server}/{key}"
+    return normalize_bark_endpoint(key, default_server=server)
 
 
 def build_bark_payload(

@@ -22,7 +22,7 @@ from src.fetcher import (
     fetch_all_sources,
     fetch_rss_source,
 )
-from src.notify import build_bark_payload, send_bark_notification
+from src.notify import build_bark_payload, normalize_bark_endpoint, send_bark_notification
 from src.state import canonicalize_url, update_health
 
 
@@ -304,6 +304,18 @@ async def test_tc6_bark_payload_and_anti_regression() -> None:
     assert "短片与动画 2" in payload["body"]
     assert payload["url"] == "https://user.github.io/creative-daily/?date=2026-12-22"
     assert payload["group"] == "创意画报"
+
+    # 验证各种常见 Bark 粘贴格式均可自动规范化
+    assert normalize_bark_endpoint("MyBareKey123") == "https://api.day.app/MyBareKey123"
+    assert normalize_bark_endpoint("api.day.app/MyBareKey123") == "https://api.day.app/MyBareKey123"
+    assert (
+        normalize_bark_endpoint("https://api.day.app/MyBareKey123/这里改成你自己的推送内容")
+        == "https://api.day.app/MyBareKey123"
+    )
+    assert (
+        normalize_bark_endpoint("https://bark.example.com/Key999/")
+        == "https://bark.example.com/Key999"
+    )
 
     # 当天无更新时静默跳过
     sent = await send_bark_notification("2026-12-22", [], dry_run=False)
