@@ -343,41 +343,36 @@ export function App() {
           onExportSaved={() => exportFavoritesAsMarkdown(savedItemsList)}
         />
 
-        {/* 当前筛选状态提示栏 */}
-        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
-          <div className="flex flex-wrap items-center gap-2">
-            {filtered.isGlobalSearch ? (
-              <span>
-                全局历史检索「<strong className="text-[var(--foreground)]">{query.trim()}</strong>」：命中{' '}
-                <strong className="text-[var(--foreground)] tabular-nums">{filtered.items.length}</strong> 条（跨{' '}
-                {filtered.matchedDayCount} 天）
-              </span>
-            ) : viewMode === 'day' && selectedDate ? (
-              <span>
-                <strong className="text-[var(--foreground)]">
-                  {formatDateWithWeekday(selectedDate)}
-                </strong>{' '}
-                · 显示 <strong className="text-[var(--foreground)] tabular-nums">{filtered.items.length}</strong> 条
-              </span>
-            ) : viewMode === 'saved' ? (
-              <span>
-                已收藏 <strong className="text-[var(--foreground)] tabular-nums">{filtered.items.length}</strong> 条（仅保存在当前浏览器）
-              </span>
-            ) : (
-              <span>
-                全部历史归档 · 共 <strong className="text-[var(--foreground)] tabular-nums">{filtered.items.length}</strong> 条（跨{' '}
-                {filtered.matchedDayCount} 期）
-              </span>
+        {/* 当前筛选状态提示栏（按日浏览默认不显示冗余日期条数） */}
+        {(filtered.isGlobalSearch || viewMode !== 'day' || hasActiveFilters) && (
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[var(--muted)]">
+            <div className="flex flex-wrap items-center gap-2">
+              {filtered.isGlobalSearch ? (
+                <span>
+                  全局历史检索「<strong className="text-[var(--foreground)]">{query.trim()}</strong>」：命中{' '}
+                  <strong className="text-[var(--foreground)] tabular-nums">{filtered.items.length}</strong> 条（跨{' '}
+                  {filtered.matchedDayCount} 天）
+                </span>
+              ) : viewMode === 'saved' ? (
+                <span>
+                  已收藏 <strong className="text-[var(--foreground)] tabular-nums">{filtered.items.length}</strong> 条（仅保存在当前浏览器）
+                </span>
+              ) : viewMode === 'all' ? (
+                <span>
+                  全部历史归档 · 共 <strong className="text-[var(--foreground)] tabular-nums">{filtered.items.length}</strong> 条（跨{' '}
+                  {filtered.matchedDayCount} 期）
+                </span>
+              ) : null}
+            </div>
+
+            {hasActiveFilters && (
+              <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onPress={handleResetFilters}>
+                <RotateCcw className="size-3" />
+                清除筛选
+              </Button>
             )}
           </div>
-
-          {hasActiveFilters && (
-            <Button size="sm" variant="ghost" className="h-7 px-2 text-xs" onPress={handleResetFilters}>
-              <RotateCcw className="size-3" />
-              清除筛选
-            </Button>
-          )}
-        </div>
+        )}
 
         {/* 画廊主内容区 */}
         {filtered.items.length === 0 ? (
