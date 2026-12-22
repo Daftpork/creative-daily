@@ -57,6 +57,11 @@ _DANGEROUS_WORDS = (
     "管理订阅",
 )
 
+# 跳过订阅确认信 / 欢迎邮件，避免混入画廊
+_SKIP_SUBJECT_RE = re.compile(
+    r"(?i)^(welcome to |thanks? for subscribing|confirm your (email|subscription)|verify your email|please confirm)"
+)
+
 _GENERIC_LINK_TEXTS = {
     "read more",
     "read",
@@ -388,6 +393,8 @@ async def parse_newsletter_message(
     msg = email.message_from_bytes(raw, policy=policy.default)
     html, text = _message_html_and_text(msg)
     subject = _clean_subject(str(msg.get("subject", "")))
+    if _SKIP_SUBJECT_RE.search(subject):
+        return []
     published = _message_date(msg, now)
 
     cards = extract_email_cards(html) if html else []

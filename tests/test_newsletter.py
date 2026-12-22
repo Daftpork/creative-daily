@@ -209,6 +209,16 @@ async def test_fetch_newsletter_sources_dedup_and_unconfigured(monkeypatch: pyte
         assert items2 == [] and keys2 == set()
         assert health2["mymind"]["status"] == "empty"
 
+    # 欢迎订阅邮件自动跳过，不混入画廊
+    raw_welcome = _build_email(
+        "mymind <officialmymind@substack.com>",
+        "Welcome to The Mind Palace",
+        SUBSTACK_HTML,
+        "<welcome-1@substack.com>",
+    )
+    async with _make_client([]) as client:
+        assert await parse_newsletter_message(client, raw_welcome, MYMIND, set(), now_utc=NOW) == []
+
     # 未配置邮箱时标记为异常，不影响其他源
     monkeypatch.delenv("NEWSLETTER_IMAP_USER", raising=False)
     monkeypatch.delenv("NEWSLETTER_IMAP_PASSWORD", raising=False)
