@@ -334,6 +334,214 @@ async def fetch_rss_source(
     }
 
 
+def _extract_lead_paragraphs(soup: BeautifulSoup, max_len: int = 460) -> str:
+    """从文章页提取前几段有意义的正文，作为无 RSS 站点的大模型摘要上下文。"""
+    chunks: list[str] = []
+    total = 0
+    for p in soup.find_all("p"):
+        text = clean_text(p.get_text(" ", strip=True))
+        if len(text) < 20:
+            continue
+        chunks.append(text)
+        total += len(text)
+        if total >= max_len or len(chunks) >= 3:
+            break
+    joined = " ".join(chunks)
+    if len(joined) > max_len:
+        return joined[:max_len].rstrip() + "…"
+    return joined
+
+
+def _strip_title_affixes(title: str, prefix: str = "", suffix: str = "") -> str:
+    t = (title or "").strip()
+    if prefix and t.startswith(prefix):
+        t = t[len(prefix) :].strip()
+    if suffix and t.endswith(suffix):
+        t = t[: -len(suffix)].strip()
+    return t
+
+
+async def fetch_html_list_source(
+    client: httpx.AsyncClient,
+    source: dict[str, Any],
+    seen: set[str],
+    *,
+    max_per_source: int = 6,
+    now_utc: datetime | None = None,
+) -> tuple[list[dict[str, Any]], dict[str, Any], set[str]]:
+    """抓取无 RSS 但服务端直出文章列表的站点（如 Recent Design、WePresent、Creative Review、TOPYS）。
+
+    首次采集该源（列表中无任何链接命中 seen）时，仅取前 init_limit 条新内容，
+    同时把列表里其余更早的链接记入 extra_seen，避免次日把旧文倒灌进来。
+    """
+    now = now_utc or datetime.now(timezone.utc)
+    list_url = source.get("list_url") or source["home_url"]
+    link_re = re.compile(source["link_pattern"], re.I)
+    prefer_img_pat = source.get("prefer_img_pattern") or ""
+    strip_prefix = source.get("strip_title_prefix") or ""
+    strip_suffix = source.get("strip_title_suffix") or ""
+    init_limit = int(source.get("init_limit", 3))
+    sort_by_numeric_id = bool(source.get("sort_by_numeric_id", False))
+
+    try:
+        resp = await client.get(list_url, timeout=16.0, follow_redirects=True)
+        resp.raise_for_status()
+    except Exception as exc:
+        logger.warning("[%s] 列表页抓取失败: %s", source["name"], exc)
+        return (
+            [],
+            {
+                "name": source["name"],
+                "status": "error",
+                "new_count": 0,
+                "error": str(exc)[:180],
+            },
+            set(),
+        )
+
+    base_url = str(resp.url)
+    soup = BeautifulSoup(resp.text, "html.parser")
+
+    # 收集列表候选链接（同时尽量顺手捕获列表卡片上的主图与文字）
+    candidates: list[dict[str, Any]] = []
+    seen_in_page: set[str] = set()
+    for a in soup.find_all("a", href=True):
+        raw_href = str(a["href"]).strip()
+        abs_url = urljoin(base_url, raw_href)
+        path_part = httpx.URL(abs_url).path
+        m = link_re.search(raw_href) or link_re.search(path_part)
+        if not m:
+            continue
+        canon = canonicalize_url(abs_url)
+        if not canon or canon in seen_in_page:
+            continue
+        seen_in_page.add(canon)
+
+        # 顺手检查卡片本身是否已带图和标题
+        card = a.find_parent("article") or a
+        card_img = _extract_img_from_html(str(card), base_url=base_url)
+        card_text = clean_text(a.get_text(" ", strip=True), max_len=140)
+        num_id = 0
+        if sort_by_numeric_id and m.groups():
+            try:
+                num_id = int(m.group(1))
+            except ValueError:
+                num_id = 0
+
+        candidates.append(
+            {
+                "url": canon,
+                "card_img": card_img or "",
+                "card_text": card_text,
+                "num_id": num_id,
+            }
+        )
+
+    if sort_by_numeric_id:
+        candidates.sort(key=lambda c: c["num_id"], reverse=True)
+
+    candidates = candidates[:24]
+    if not candidates:
+        return (
+            [],
+            {"name": source["name"], "status": "empty", "new_count": 0, "error": ""},
+            set(),
+        )
+
+    is_source_first_run = not any(c["url"] in seen for c in candidates)
+    extra_seen: set[str] = set()
+    to_fetch: list[dict[str, Any]] = []
+
+    if is_source_first_run:
+        to_fetch = candidates[:init_limit]
+        for older in candidates[init_limit:]:
+            extra_seen.add(older["url"])
+    else:
+        for cand in candidates:
+            if cand["url"] in seen:
+                continue
+            to_fetch.append(cand)
+            if len(to_fetch) >= max_per_source:
+                break
+
+    items: list[dict[str, Any]] = []
+    for cand in to_fetch:
+        url = cand["url"]
+        title = cand["card_text"]
+        cover_url = cand["card_img"]
+        raw_summary = ""
+        pub_at = now.isoformat()
+
+        try:
+            dresp = await client.get(url, timeout=14.0, follow_redirects=True)
+            if dresp.status_code < 400:
+                dhtml = dresp.text[:260_000]
+                dsoup = BeautifulSoup(dhtml, "html.parser")
+                meta = extract_og_metadata(dhtml, str(dresp.url))
+
+                if meta.get("title"):
+                    title = meta["title"]
+                elif dsoup.find("h1"):
+                    title = clean_text(dsoup.find("h1").get_text(" ", strip=True))
+
+                # 优先取指定规则图片（如 Creative Review 的 ArticleImage），避免拿到站点 SVG Logo
+                if prefer_img_pat:
+                    for img in dsoup.find_all("img"):
+                        for attr in ("src", "data-src", "data-lazy-src"):
+                            val = str(img.get(attr) or "").strip()
+                            if val and prefer_img_pat in val:
+                                resolved = urljoin(str(dresp.url), val)
+                                if _is_valid_image_url(resolved):
+                                    cover_url = resolved
+                                    break
+                        if cover_url and prefer_img_pat in cover_url:
+                            break
+                if not cover_url and meta.get("image"):
+                    cover_url = meta["image"]
+                if not cover_url:
+                    cover_url = _extract_img_from_html(dhtml, base_url=str(dresp.url)) or ""
+
+                # 编辑手写的 og:description 足够具体时优先用它，过短时回退正文首段（如 TOPYS / Creative Review）
+                og_desc = meta.get("description", "")
+                lead_p = _extract_lead_paragraphs(dsoup, max_len=460)
+                raw_summary = og_desc if len(og_desc) >= 40 else (lead_p or og_desc)
+
+                # 尝试解析 article:published_time
+                pub_tag = dsoup.find("meta", attrs={"property": "article:published_time"})
+                if pub_tag and pub_tag.get("content"):
+                    pub_at = str(pub_tag["content"]).strip()
+        except Exception as exc:
+            logger.debug("[%s] 详情页提取失败 (%s): %s", source["name"], url, exc)
+
+        title = _strip_title_affixes(clean_text(title), strip_prefix, strip_suffix)
+        if not title:
+            continue
+
+        items.append(
+            {
+                "id": make_item_id(url),
+                "url": url,
+                "title_en": title,
+                "raw_summary": raw_summary,
+                "raw_tags": [],
+                "source_id": source["id"],
+                "source_name": source["name"],
+                "default_category": source.get("default_category", "设计与插画"),
+                "media_type": source.get("media_type", "article"),
+                "published_at": pub_at,
+                "cover_url": cover_url or "",
+                "thumb_path": "",
+            }
+        )
+
+    status = "ok" if items else "empty"
+    return (
+        items,
+        {"name": source["name"], "status": status, "new_count": len(items), "error": ""},
+        extra_seen,
+    )
+
+
 async def fetch_page_og_source(
     client: httpx.AsyncClient,
     source: dict[str, Any],
@@ -499,29 +707,42 @@ async def fetch_all_sources(
 
     async with httpx.AsyncClient(headers=feed_headers, http2=False) as client:
 
-        async def _run_source(src: dict[str, Any]) -> tuple[str, list[dict[str, Any]], dict[str, Any]]:
+        async def _run_source(
+            src: dict[str, Any],
+        ) -> tuple[str, list[dict[str, Any]], dict[str, Any], set[str]]:
             async with sem:
                 stype = src.get("type", "rss")
                 if stype == "page_og":
                     items, h = await fetch_page_og_source(client, src, seen, now_utc=now_utc)
-                else:
-                    items, h = await fetch_rss_source(
+                    return src["id"], items, h, set()
+                if stype == "html_list":
+                    items, h, extra = await fetch_html_list_source(
                         client,
                         src,
                         seen,
-                        is_cold_start=is_cold_start,
-                        cold_start_days=cold_start_days,
                         max_per_source=max_per_source,
-                        cutoff_floor=cutoff_floor,
                         now_utc=now_utc,
                     )
-                return src["id"], items, h
+                    return src["id"], items, h, extra
+                items, h = await fetch_rss_source(
+                    client,
+                    src,
+                    seen,
+                    is_cold_start=is_cold_start,
+                    cold_start_days=cold_start_days,
+                    max_per_source=max_per_source,
+                    cutoff_floor=cutoff_floor,
+                    now_utc=now_utc,
+                )
+                return src["id"], items, h, set()
 
         results = await asyncio.gather(*[_run_source(s) for s in active_sources])
 
         dedup_urls: set[str] = set()
-        for src_id, items, h in results:
+        for src_id, items, h, extra_seen in results:
             health_map[src_id] = h
+            if extra_seen:
+                seen.update(extra_seen)
             for item in items:
                 if item["url"] not in dedup_urls:
                     dedup_urls.add(item["url"])

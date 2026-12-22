@@ -91,6 +91,66 @@
       "media_type": "video"
     },
     {
+      "id": "mymind",
+      "name": "mymind",
+      "home_url": "https://officialmymind.substack.com/",
+      "type": "rss",
+      "feed_url": "https://officialmymind.substack.com/feed",
+      "default_category": "视觉艺术",
+      "media_type": "article"
+    },
+    {
+      "id": "recent-design",
+      "name": "Recent Design",
+      "home_url": "https://recent.design/",
+      "type": "html_list",
+      "list_url": "https://recent.design/",
+      "link_pattern": "^/i/[a-z0-9-]+$",
+      "strip_title_suffix": " — Recent",
+      "init_limit": 3,
+      "default_category": "设计与插画",
+      "media_type": "article"
+    },
+    {
+      "id": "wepresent",
+      "name": "WePresent",
+      "home_url": "https://wepresent.wetransfer.com/stories",
+      "type": "html_list",
+      "list_url": "https://wepresent.wetransfer.com/stories",
+      "link_pattern": "^/stories/[a-z0-9-]+$",
+      "strip_title_prefix": "WePresent | ",
+      "strip_title_suffix": " | WePresent",
+      "init_limit": 3,
+      "default_category": "视觉艺术",
+      "media_type": "article"
+    },
+    {
+      "id": "creative-review",
+      "name": "Creative Review",
+      "home_url": "https://www.creativereview.co.uk/",
+      "type": "html_list",
+      "list_url": "https://www.creativereview.co.uk/",
+      "link_pattern": "^/article/[^/?#]+/[^/?#]+$",
+      "prefer_img_pattern": "ArticleImage",
+      "strip_title_suffix": " - Creative Review",
+      "init_limit": 3,
+      "default_category": "设计与插画",
+      "media_type": "article"
+    },
+    {
+      "id": "topys",
+      "name": "TOPYS",
+      "home_url": "https://www.topys.cn/",
+      "type": "html_list",
+      "list_url": "https://www.topys.cn/",
+      "link_pattern": "/article/(\\d+)$",
+      "sort_by_numeric_id": true,
+      "strip_title_suffix": " | TOPYS创意内容平台",
+      "init_limit": 3,
+      "default_category": "设计与插画",
+      "media_type": "article"
+    },
+    {
       "id": "le-cinema-club",
       "name": "Le Cinéma Club",
       "home_url": "https://www.lecinemaclub.com/now-showing/variety/",

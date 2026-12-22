@@ -20,6 +20,7 @@ from src.fetcher import (
     extract_cover_from_entry,
     extract_og_metadata,
     fetch_all_sources,
+    fetch_html_list_source,
     fetch_rss_source,
 )
 from src.notify import build_bark_payload, normalize_bark_endpoint, send_bark_notification
@@ -332,3 +333,65 @@ async def test_tc6_bark_payload_and_anti_regression() -> None:
     assert 'cron: "53 23 * * 0-4"' in wf_text
     assert "actions/deploy-pages@v4" in wf_text
     assert "notify-bark:" in wf_text
+
+
+@pytest.mark.asyncio
+async def test_html_list_source_numeric_sort_and_anti_backfill() -> None:
+    """新增 html_list 源支持按数字 ID 倒序、首次只收 init_limit 条并把旧链接标记为 seen 防次日倒灌。"""
+    list_html = """
+    <html><body>
+      <a href="/article/34750">旧置顶文</a>
+      <a href="/article/34838">最新文章 A</a>
+      <a href="/article/34837">最新文章 B</a>
+      <a href="/article/34836">较早文章 C</a>
+    </body></html>
+    """
+    detail_html = """
+    <html><head>
+      <meta property="og:title" content="最新文章标题 | TOPYS创意内容平台" />
+      <meta property="og:image" content="https://img-sz.topys.cn/2026-12-22/cover.jpg" />
+    </head><body>
+      <p>这是一段超过二十个字的中文正文介绍，用来提供客观摘要上下文信息。</p>
+    </body></html>
+    """
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if "/article/" in str(request.url):
+            return httpx.Response(200, text=detail_html)
+        return httpx.Response(200, text=list_html)
+
+    src = {
+        "id": "topys",
+        "name": "TOPYS",
+        "home_url": "https://www.topys.cn/",
+        "type": "html_list",
+        "list_url": "https://www.topys.cn/",
+        "link_pattern": r"/article/(\d+)$",
+        "sort_by_numeric_id": True,
+        "strip_title_suffix": " | TOPYS创意内容平台",
+        "init_limit": 2,
+        "default_category": "设计与插画",
+        "media_type": "article",
+    }
+
+    async with httpx.AsyncClient(transport=httpx.MockTransport(handler)) as client:
+        seen: set[str] = set()
+        items1, h1, extra1 = await fetch_html_list_source(client, src, seen)
+        assert h1["status"] == "ok"
+        assert [it["url"] for it in items1] == [
+            "https://www.topys.cn/article/34838",
+            "https://www.topys.cn/article/34837",
+        ]
+        assert items1[0]["title_en"] == "最新文章标题"
+        assert items1[0]["cover_url"] == "https://img-sz.topys.cn/2026-12-22/cover.jpg"
+        assert "客观摘要上下文" in items1[0]["raw_summary"]
+        assert "https://www.topys.cn/article/34836" in extra1
+        assert "https://www.topys.cn/article/34750" in extra1
+
+        # 合并 seen 后次日重跑：绝不倒灌 34836 / 34750
+        seen.update(it["url"] for it in items1)
+        seen.update(extra1)
+        items2, h2, extra2 = await fetch_html_list_source(client, src, seen)
+        assert items2 == []
+        assert h2["status"] == "empty"
+        assert extra2 == set()
