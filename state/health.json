@@ -3,7 +3,7 @@
     "name": "BOOOOOOOM",
     "status": "manual",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
     "last_ok_at": null,
     "consecutive_errors": 0,
     "error": "站点启用 Cloudflare 验证，保留直达入口"
@@ -12,7 +12,7 @@
     "name": "BOOOOOOOM TV",
     "status": "manual",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
     "last_ok_at": null,
     "consecutive_errors": 0,
     "error": "站点启用 Cloudflare 验证，保留直达入口"
@@ -21,7 +21,7 @@
     "name": "DIRECTORS' LIBRARY",
     "status": "manual",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
     "last_ok_at": null,
     "consecutive_errors": 0,
     "error": "站点启用 Cloudflare 验证，保留直达入口"
@@ -30,8 +30,8 @@
     "name": "Colossal",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -39,8 +39,8 @@
     "name": "It's Nice That",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -48,8 +48,8 @@
     "name": "IGNANT Art",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -57,8 +57,8 @@
     "name": "Elephant Magazine",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -66,8 +66,8 @@
     "name": "AnOther Magazine",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -75,8 +75,8 @@
     "name": "NOWNESS",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -84,8 +84,8 @@
     "name": "Onepointfour",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -93,8 +93,8 @@
     "name": "Short of the Week",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -102,8 +102,8 @@
     "name": "Aeon Videos",
     "status": "empty",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
-    "last_ok_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
     "consecutive_errors": 0,
     "error": ""
   },
@@ -111,9 +111,54 @@
     "name": "Le Cinéma Club",
     "status": "error",
     "new_count": 0,
-    "checked_at": "2026-12-22T15:17:32.298231+08:00",
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
     "last_ok_at": null,
-    "consecutive_errors": 3,
+    "consecutive_errors": 4,
     "error": "Server disconnected without sending a response."
+  },
+  "mymind": {
+    "name": "mymind",
+    "status": "error",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": null,
+    "consecutive_errors": 1,
+    "error": "Client error '403 Forbidden' for url 'https://officialmymind.substack.com/feed'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"
+  },
+  "recent-design": {
+    "name": "Recent Design",
+    "status": "ok",
+    "new_count": 3,
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "wepresent": {
+    "name": "WePresent",
+    "status": "ok",
+    "new_count": 3,
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "creative-review": {
+    "name": "Creative Review",
+    "status": "error",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": null,
+    "consecutive_errors": 1,
+    "error": "Client error '403 Forbidden' for url 'https://www.creativereview.co.uk/'\nFor more information check: https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/403"
+  },
+  "topys": {
+    "name": "TOPYS",
+    "status": "ok",
+    "new_count": 3,
+    "checked_at": "2026-12-22T15:34:06.216522+08:00",
+    "last_ok_at": "2026-12-22T15:34:06.216522+08:00",
+    "consecutive_errors": 0,
+    "error": ""
   }
 }
