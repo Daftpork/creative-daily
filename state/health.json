@@ -1,0 +1,119 @@
+{
+  "booooooom": {
+    "name": "BOOOOOOOM",
+    "status": "manual",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": null,
+    "consecutive_errors": 0,
+    "error": "站点启用 Cloudflare 验证，保留直达入口"
+  },
+  "booooooom-tv": {
+    "name": "BOOOOOOOM TV",
+    "status": "manual",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": null,
+    "consecutive_errors": 0,
+    "error": "站点启用 Cloudflare 验证，保留直达入口"
+  },
+  "directors-library": {
+    "name": "DIRECTORS' LIBRARY",
+    "status": "manual",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": null,
+    "consecutive_errors": 0,
+    "error": "站点启用 Cloudflare 验证，保留直达入口"
+  },
+  "colossal": {
+    "name": "Colossal",
+    "status": "ok",
+    "new_count": 3,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "itsnicethat": {
+    "name": "It's Nice That",
+    "status": "empty",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "ignant-art": {
+    "name": "IGNANT Art",
+    "status": "empty",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "elephant": {
+    "name": "Elephant Magazine",
+    "status": "ok",
+    "new_count": 1,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "another": {
+    "name": "AnOther Magazine",
+    "status": "ok",
+    "new_count": 1,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "nowness": {
+    "name": "NOWNESS",
+    "status": "empty",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "onepointfour": {
+    "name": "Onepointfour",
+    "status": "ok",
+    "new_count": 1,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "shortoftheweek": {
+    "name": "Short of the Week",
+    "status": "empty",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "aeon-videos": {
+    "name": "Aeon Videos",
+    "status": "ok",
+    "new_count": 1,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": "2026-12-22T15:12:30.322353+08:00",
+    "consecutive_errors": 0,
+    "error": ""
+  },
+  "le-cinema-club": {
+    "name": "Le Cinéma Club",
+    "status": "error",
+    "new_count": 0,
+    "checked_at": "2026-12-22T15:12:30.322353+08:00",
+    "last_ok_at": null,
+    "consecutive_errors": 1,
+    "error": "Server disconnected without sending a response."
+  }
+}
