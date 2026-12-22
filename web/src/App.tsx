@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Button, Chip, EmptyState, Spinner } from '@heroui/react';
-import { RotateCcw, SearchX } from 'lucide-react';
+import { RotateCcw, SearchX, X } from 'lucide-react';
 import { FilterBar } from './components/FilterBar';
 import { FooterBar } from './components/FooterBar';
 import { GalleryCard } from './components/GalleryCard';
@@ -12,11 +12,17 @@ import {
 } from './lib/filter';
 import {
   exportFavoritesAsMarkdown,
+  loadDeletedIds,
   loadFavoriteIds,
+  loadGitHubSyncConfig,
+  saveDeletedIds,
   saveFavoriteIds,
+  saveGitHubSyncConfig,
+  triggerCloudDelete,
+  type GitHubSyncConfig,
 } from './lib/storage';
 import { applyTheme, getInitialTheme, type ThemeMode } from './lib/theme';
-import type { ArchiveData, MediaFilter, ViewMode } from './lib/types';
+import type { ArchiveData, GalleryItem, MediaFilter, ViewMode } from './lib/types';
 
 const PAGE_SIZE = 36;
 
@@ -33,7 +39,21 @@ export function App() {
   const [sourceId, setSourceId] = useState('ALL');
   const [mediaType, setMediaType] = useState<MediaFilter>('all');
   const [savedIds, setSavedIds] = useState<Set<string>>(() => loadFavoriteIds());
+  const [deletedIds, setDeletedIds] = useState<Set<string>>(() => loadDeletedIds());
+  const [ghConfig, setGhConfig] = useState<GitHubSyncConfig>(() => loadGitHubSyncConfig());
+  const [toast, setToast] = useState<{
+    message: string;
+    undoId?: string;
+    tone?: 'default' | 'error';
+  } | null>(null);
+  const toastTimerRef = useRef<number | null>(null);
   const [visibleLimit, setVisibleLimit] = useState(PAGE_SIZE);
+
+  const showToast = (next: { message: string; undoId?: string; tone?: 'default' | 'error' }) => {
+    setToast(next);
+    if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => setToast(null), 6000);
+  };
 
   useEffect(() => {
     applyTheme(theme, true);
@@ -108,6 +128,63 @@ export function App() {
     });
   };
 
+  const handleDeleteItem = (item: GalleryItem) => {
+    setDeletedIds((prev) => {
+      const next = new Set(prev);
+      next.add(item.id);
+      saveDeletedIds(next);
+      return next;
+    });
+    // 同时从收藏里移除，保持计数一致
+    setSavedIds((prev) => {
+      if (!prev.has(item.id)) return prev;
+      const next = new Set(prev);
+      next.delete(item.id);
+      saveFavoriteIds(next);
+      return next;
+    });
+
+    const label = (item.title_zh || item.title_en).slice(0, 22);
+    if (ghConfig.token.trim()) {
+      showToast({ message: `正在云端删除「${label}」…` });
+      void triggerCloudDelete(ghConfig, item).then((res) => {
+        showToast({
+          message: res.message,
+          undoId: res.ok ? undefined : item.id,
+          tone: res.ok ? 'default' : 'error',
+        });
+      });
+    } else {
+      showToast({
+        message: `已隐藏「${label}」（右上角可配置云端永久删）`,
+        undoId: item.id,
+      });
+    }
+  };
+
+  const handleRestoreItem = (id: string) => {
+    setDeletedIds((prev) => {
+      if (!prev.has(id)) return prev;
+      const next = new Set(prev);
+      next.delete(id);
+      saveDeletedIds(next);
+      return next;
+    });
+    setToast(null);
+  };
+
+  const handleRestoreAll = () => {
+    const empty = new Set<string>();
+    setDeletedIds(empty);
+    saveDeletedIds(empty);
+    setToast(null);
+  };
+
+  const handleSaveGhConfig = (cfg: GitHubSyncConfig) => {
+    saveGitHubSyncConfig(cfg);
+    setGhConfig(cfg);
+  };
+
   const handleResetFilters = () => {
     setQuery('');
     setCategory('ALL');
@@ -127,8 +204,9 @@ export function App() {
       sourceId,
       mediaType,
       savedIds,
+      hiddenIds: deletedIds,
     });
-  }, [archive, viewMode, selectedDate, query, sourceId, mediaType, savedIds]);
+  }, [archive, viewMode, selectedDate, query, sourceId, mediaType, savedIds, deletedIds]);
 
   const categoryCounts = useMemo(() => {
     const map: Record<string, number> = {};
@@ -148,8 +226,9 @@ export function App() {
       sourceId,
       mediaType,
       savedIds,
+      hiddenIds: deletedIds,
     });
-  }, [archive, viewMode, selectedDate, query, category, sourceId, mediaType, savedIds]);
+  }, [archive, viewMode, selectedDate, query, category, sourceId, mediaType, savedIds, deletedIds]);
 
   const visibleItems = useMemo(
     () => filtered.items.slice(0, visibleLimit),
@@ -163,10 +242,27 @@ export function App() {
 
   const showGroupedSections = viewMode === 'all' || filtered.isGlobalSearch || viewMode === 'saved';
 
-  const savedItemsList = useMemo(() => {
+  const activeArchiveItems = useMemo(() => {
     if (!archive) return [];
-    return archive.items.filter((it) => savedIds.has(it.id));
-  }, [archive, savedIds]);
+    return archive.items.filter((it) => !deletedIds.has(it.id));
+  }, [archive, deletedIds]);
+
+  const hiddenItemsList = useMemo(() => {
+    if (!archive) return [];
+    return archive.items.filter((it) => deletedIds.has(it.id));
+  }, [archive, deletedIds]);
+
+  const effectiveDayCounts = useMemo(() => {
+    const map: Record<string, number> = {};
+    for (const it of activeArchiveItems) {
+      map[it.collected_date] = (map[it.collected_date] ?? 0) + 1;
+    }
+    return map;
+  }, [activeArchiveItems]);
+
+  const savedItemsList = useMemo(() => {
+    return activeArchiveItems.filter((it) => savedIds.has(it.id));
+  }, [activeArchiveItems, savedIds]);
 
   if (loading) {
     return (
@@ -197,21 +293,26 @@ export function App() {
     <div className="flex min-h-screen flex-col bg-[var(--background)] text-[var(--foreground)]">
       <HeaderBar
         totalDays={archive.dates.length}
-        totalItems={archive.total_items}
+        totalItems={activeArchiveItems.length}
         query={query}
         theme={theme}
+        ghConfig={ghConfig}
+        hiddenItems={hiddenItemsList}
         onQueryChange={(val) => {
           setQuery(val);
           setVisibleLimit(PAGE_SIZE);
         }}
         onToggleTheme={() => setTheme((t) => (t === 'dark' ? 'light' : 'dark'))}
+        onSaveGhConfig={handleSaveGhConfig}
+        onRestoreItem={handleRestoreItem}
+        onRestoreAll={handleRestoreAll}
       />
 
       <main className="mx-auto w-full max-w-7xl flex-1 space-y-6 px-4 pt-6 sm:px-6">
         <FilterBar
           viewMode={viewMode}
           dates={archive.dates}
-          dayCounts={archive.day_counts}
+          dayCounts={effectiveDayCounts}
           selectedDate={selectedDate}
           categories={archive.categories}
           categoryCounts={categoryCounts}
@@ -320,6 +421,7 @@ export function App() {
                       isSaved={savedIds.has(item.id)}
                       showDate={false}
                       onToggleSave={handleToggleSave}
+                      onDelete={handleDeleteItem}
                     />
                   ))}
                 </div>
@@ -335,6 +437,7 @@ export function App() {
                 isSaved={savedIds.has(item.id)}
                 showDate={false}
                 onToggleSave={handleToggleSave}
+                onDelete={handleDeleteItem}
               />
             ))}
           </div>
@@ -358,6 +461,38 @@ export function App() {
         health={archive.health}
         generatedAt={archive.generated_at}
       />
+
+      {/* 删除反馈与撤销浮条 */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-xs shadow-lg"
+        >
+          <span className={toast.tone === 'error' ? 'text-amber-500' : 'text-[var(--foreground)]'}>
+            {toast.message}
+          </span>
+          {toast.undoId && (
+            <Button
+              size="sm"
+              variant="secondary"
+              className="h-6 rounded-full px-2.5 text-[11px]"
+              onPress={() => handleRestoreItem(toast.undoId!)}
+            >
+              撤销
+            </Button>
+          )}
+          <Button
+            isIconOnly
+            size="sm"
+            variant="ghost"
+            aria-label="关闭提示"
+            className="size-5 min-w-5 rounded-full"
+            onPress={() => setToast(null)}
+          >
+            <X className="size-3" />
+          </Button>
+        </div>
+      )}
     </div>
   );
 }

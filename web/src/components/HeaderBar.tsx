@@ -1,15 +1,23 @@
 import { useEffect, useRef } from 'react';
 import { Button, Chip, SearchField } from '@heroui/react';
 import { Moon, Sparkles, Sun } from 'lucide-react';
+import type { GitHubSyncConfig } from '../lib/storage';
 import type { ThemeMode } from '../lib/theme';
+import type { GalleryItem } from '../lib/types';
+import { ManagePopover } from './ManagePopover';
 
 interface HeaderBarProps {
   totalDays: number;
   totalItems: number;
   query: string;
   theme: ThemeMode;
+  ghConfig: GitHubSyncConfig;
+  hiddenItems: GalleryItem[];
   onQueryChange: (value: string) => void;
   onToggleTheme: () => void;
+  onSaveGhConfig: (cfg: GitHubSyncConfig) => void;
+  onRestoreItem: (id: string) => void;
+  onRestoreAll: () => void;
 }
 
 export function HeaderBar({
@@ -17,8 +25,13 @@ export function HeaderBar({
   totalItems,
   query,
   theme,
+  ghConfig,
+  hiddenItems,
   onQueryChange,
   onToggleTheme,
+  onSaveGhConfig,
+  onRestoreItem,
+  onRestoreAll,
 }: HeaderBarProps) {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -61,25 +74,34 @@ export function HeaderBar({
             </div>
           </div>
 
-          {/* 移动端主题切换 */}
-          <Button
-            isIconOnly
-            size="sm"
-            variant="ghost"
-            className="sm:hidden text-[var(--foreground)]"
-            aria-label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
-            onPress={onToggleTheme}
-          >
-            {theme === 'dark' ? (
-              <Sun className="size-4 text-amber-300" />
-            ) : (
-              <Moon className="size-4" />
-            )}
-          </Button>
+          {/* 移动端管理与主题切换 */}
+          <div className="flex items-center gap-1.5 sm:hidden">
+            <ManagePopover
+              ghConfig={ghConfig}
+              hiddenItems={hiddenItems}
+              onSaveGhConfig={onSaveGhConfig}
+              onRestoreItem={onRestoreItem}
+              onRestoreAll={onRestoreAll}
+            />
+            <Button
+              isIconOnly
+              size="sm"
+              variant="ghost"
+              className="text-[var(--foreground)]"
+              aria-label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
+              onPress={onToggleTheme}
+            >
+              {theme === 'dark' ? (
+                <Sun className="size-4 text-amber-300" />
+              ) : (
+                <Moon className="size-4" />
+              )}
+            </Button>
+          </div>
         </div>
 
-        {/* 跨历史全局搜索 + 桌面端主题切换 */}
-        <div className="flex items-center gap-2 sm:w-[400px] md:w-[440px]">
+        {/* 跨历史全局搜索 + 桌面端管理与主题切换 */}
+        <div className="flex items-center gap-2 sm:w-[430px] md:w-[470px]">
           <SearchField
             fullWidth
             aria-label="搜索全部历史内容"
@@ -96,20 +118,29 @@ export function HeaderBar({
             </SearchField.Group>
           </SearchField>
 
-          <Button
-            isIconOnly
-            size="sm"
-            variant="secondary"
-            className="hidden shrink-0 sm:inline-flex text-[var(--foreground)]"
-            aria-label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
-            onPress={onToggleTheme}
-          >
-            {theme === 'dark' ? (
-              <Sun className="size-4 text-amber-300" />
-            ) : (
-              <Moon className="size-4" />
-            )}
-          </Button>
+          <div className="hidden shrink-0 items-center gap-1.5 sm:flex">
+            <ManagePopover
+              ghConfig={ghConfig}
+              hiddenItems={hiddenItems}
+              onSaveGhConfig={onSaveGhConfig}
+              onRestoreItem={onRestoreItem}
+              onRestoreAll={onRestoreAll}
+            />
+            <Button
+              isIconOnly
+              size="sm"
+              variant="secondary"
+              className="text-[var(--foreground)]"
+              aria-label={theme === 'dark' ? '切换浅色模式' : '切换深色模式'}
+              onPress={onToggleTheme}
+            >
+              {theme === 'dark' ? (
+                <Sun className="size-4 text-amber-300" />
+              ) : (
+                <Moon className="size-4" />
+              )}
+            </Button>
+          </div>
         </div>
       </div>
     </header>

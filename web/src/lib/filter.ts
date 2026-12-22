@@ -8,6 +8,7 @@ export interface FilterCriteria {
   sourceId: string;
   mediaType: MediaFilter;
   savedIds: Set<string>;
+  hiddenIds?: Set<string>;
 }
 
 export interface FilterResult {
@@ -29,6 +30,9 @@ export function filterItems(allItems: GalleryItem[], criteria: FilterCriteria): 
   const isGlobalSearch = q.length > 0 && criteria.viewMode !== 'saved';
 
   const filtered = allItems.filter((item) => {
+    if (criteria.hiddenIds && criteria.hiddenIds.has(item.id)) {
+      return false;
+    }
     if (criteria.viewMode === 'saved' && !criteria.savedIds.has(item.id)) {
       return false;
     }

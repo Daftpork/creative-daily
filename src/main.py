@@ -19,7 +19,12 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from src.archive import build_web_archive, prune_old_thumbs, save_day_archive
+from src.archive import (
+    build_web_archive,
+    delete_item_from_archive,
+    prune_old_thumbs,
+    save_day_archive,
+)
 from src.config import DAYS_DIR, beijing_now, beijing_today, load_sources_config
 from src.enricher import enrich_items
 from src.fetcher import fetch_all_sources
@@ -61,6 +66,22 @@ async def run_pipeline(args: argparse.Namespace) -> dict:
     sources = sources_cfg["sources"]
     today = args.date or beijing_today()
     checked_at = beijing_now().isoformat()
+
+    if args.delete_id:
+        removed = delete_item_from_archive(args.delete_id, date_str=args.date)
+        if removed:
+            # 确保已删条目的链接留在 seen.json 里，避免下次定时抓取又把它抓回来
+            seen = load_seen()
+            if removed.get("url"):
+                seen.add(removed["url"])
+                if not args.no_save_state:
+                    save_seen(seen)
+            logger.info("已永久删除条目：%s (%s)", removed.get("title_zh") or removed.get("title_en"), args.delete_id)
+        else:
+            logger.info("未在归档中找到条目 ID: %s（可能已被删除）", args.delete_id)
+        health = load_health()
+        archive = build_web_archive(sources_cfg, health)
+        return {"deleted": bool(removed), "total_items": archive["total_items"], "notified": False}
 
     if args.notify_only:
         day_file = DAYS_DIR / f"{today}.json"
@@ -176,6 +197,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-thumbs", action="store_true", help="跳过 WebP 封面下载缓存")
     parser.add_argument("--no-save-state", action="store_true", help="不写入 state/seen.json 与 health.json")
     parser.add_argument("--build-only", action="store_true", help="仅重建 web/public/data/archive.json 与缩略图")
+    parser.add_argument("--delete-id", default="", help="永久删除指定条目 ID 及其缩略图，并重建归档索引")
     return parser.parse_args()
 
 

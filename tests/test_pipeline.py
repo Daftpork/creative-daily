@@ -12,7 +12,7 @@ import httpx
 import pytest
 from PIL import Image
 
-from src.archive import build_web_archive, prune_old_thumbs, save_day_archive
+from src.archive import build_web_archive, delete_item_from_archive, prune_old_thumbs, save_day_archive
 from src.config import DEFAULT_CATEGORIES, ROOT
 from src.enricher import SYSTEM_PROMPT_TEMPLATE, enrich_items
 from src.fetcher import (
@@ -206,6 +206,13 @@ def test_tc3_multiday_archive_and_thumb_pruning(tmp_path: Path) -> None:
     assert by_id["old1"]["thumb_path"] == ""
     assert by_id["new1"]["thumb_path"] == "thumbs/new1.webp"
     assert (web_thumbs / "new1.webp").exists()
+
+    # 手动删除 new1 后：当日文件被清理、对应缩略图删除，且不影响其他日期历史
+    removed_item = delete_item_from_archive("new1", date_str="2026-12-22", days_dir=days_dir, thumbs_dir=thumbs_dir)
+    assert removed_item is not None and removed_item["id"] == "new1"
+    assert not (days_dir / "2026-12-22.json").exists()
+    assert not (thumbs_dir / "new1.webp").exists()
+    assert (days_dir / "2026-01-10.json").exists()
 
 
 @pytest.mark.asyncio

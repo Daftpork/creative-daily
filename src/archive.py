@@ -57,6 +57,58 @@ def save_day_archive(
     return merged
 
 
+def delete_item_from_archive(
+    item_id: str,
+    *,
+    date_str: str = "",
+    days_dir: Path = DAYS_DIR,
+    thumbs_dir: Path = THUMBS_DIR,
+) -> dict[str, Any] | None:
+    """从归档中永久删除指定 item_id 及其本地 WebP 缩略图（不移除 seen.json，避免次日重新抓取）。"""
+    target_id = (item_id or "").strip()
+    if not target_id or not days_dir.exists():
+        return None
+
+    candidate_files = (
+        [days_dir / f"{date_str}.json"]
+        if date_str
+        else sorted(days_dir.glob("????-??-??.json"), reverse=True)
+    )
+
+    removed_item: dict[str, Any] | None = None
+    for day_file in candidate_files:
+        if not day_file.exists():
+            continue
+        try:
+            data = json.loads(day_file.read_text(encoding="utf-8"))
+            items = data.get("items", []) if isinstance(data, dict) else []
+        except Exception:
+            continue
+
+        remaining: list[dict[str, Any]] = []
+        found_here = False
+        for it in items:
+            if it.get("id") == target_id and not found_here:
+                removed_item = it
+                found_here = True
+            else:
+                remaining.append(it)
+
+        if found_here:
+            if remaining:
+                data["items"] = remaining
+                data["count"] = len(remaining)
+                day_file.write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+            else:
+                day_file.unlink(missing_ok=True)
+
+            thumb = thumbs_dir / f"{target_id}.webp"
+            thumb.unlink(missing_ok=True)
+            break
+
+    return removed_item
+
+
 def prune_old_thumbs(
     *,
     days_dir: Path = DAYS_DIR,

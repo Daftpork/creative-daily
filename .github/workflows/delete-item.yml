@@ -1,0 +1,92 @@
+name: Delete Item
+
+on:
+  workflow_dispatch:
+    inputs:
+      item_id:
+        description: "要删除的条目 ID（12 位短哈希）"
+        required: true
+        type: string
+      date:
+        description: "条目所属归档日期 YYYY-MM-DD（可留空自动扫描）"
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: creative-daily
+  cancel-in-progress: false
+
+jobs:
+  delete-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+
+      - name: Install Python dependencies
+        run: pip install -e .
+
+      - name: Delete item & rebuild archive index
+        env:
+          ITEM_ID: ${{ inputs.item_id }}
+          ITEM_DATE: ${{ inputs.date }}
+        run: |
+          if [ -n "$ITEM_DATE" ]; then
+            python -m src.main --delete-id "$ITEM_ID" --date "$ITEM_DATE"
+          else
+            python -m src.main --delete-id "$ITEM_ID"
+          fi
+
+      - name: Commit deletion
+        env:
+          ITEM_ID: ${{ inputs.item_id }}
+        run: |
+          git config user.name "creative-daily-bot"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add -A data/ state/ || true
+          git diff --cached --quiet && echo "No changes to commit" && exit 0
+          git commit -m "chore(archive): delete item ${ITEM_ID} [skip ci]"
+          git pull --rebase --autostash origin ${{ github.ref_name }} || true
+          git push
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+          cache-dependency-path: web/package-lock.json
+
+      - name: Build HeroUI static gallery
+        working-directory: web
+        run: |
+          npm ci
+          npm run build
+          touch dist/.nojekyll
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/dist
+
+  deploy-pages:
+    needs: delete-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4

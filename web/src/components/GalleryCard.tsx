@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button, Card, Chip } from '@heroui/react';
-import { ArrowUpRight, Bookmark, Play } from 'lucide-react';
+import { ArrowUpRight, Bookmark, Play, Trash2 } from 'lucide-react';
 import type { GalleryItem } from '../lib/types';
 
 interface GalleryCardProps {
@@ -8,6 +8,7 @@ interface GalleryCardProps {
   isSaved: boolean;
   showDate?: boolean;
   onToggleSave: (id: string) => void;
+  onDelete: (item: GalleryItem) => void;
 }
 
 export function GalleryCard({
@@ -15,10 +16,12 @@ export function GalleryCard({
   isSaved,
   showDate = false,
   onToggleSave,
+  onDelete,
 }: GalleryCardProps) {
   const initialSrc = item.thumb_path ? `./${item.thumb_path}` : item.cover_url;
   const [imgSrc, setImgSrc] = useState(initialSrc);
   const [imgFailed, setImgFailed] = useState(!initialSrc);
+  const [confirmingDelete, setConfirmingDelete] = useState(false);
 
   const handleImgError = () => {
     if (item.thumb_path && imgSrc === `./${item.thumb_path}` && item.cover_url) {
@@ -127,7 +130,7 @@ export function GalleryCard({
         )}
       </a>
 
-      {/* 卡片底栏：来源、日期与外链指示 */}
+      {/* 卡片底栏：来源、日期、删除与外链指示 */}
       <div className="mt-auto flex items-center justify-between gap-2 border-t border-[var(--border)]/60 px-4 py-2.5 text-xs text-[var(--muted)]">
         <div className="flex items-center gap-1.5 truncate">
           <span className="truncate font-medium text-[var(--foreground)]/75">
@@ -140,16 +143,55 @@ export function GalleryCard({
             </>
           )}
         </div>
-        <a
-          href={item.url}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex shrink-0 items-center gap-0.5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
-          aria-label={`访问 ${item.source_name} 原文`}
-        >
-          <span>原文</span>
-          <ArrowUpRight className="size-3.5" />
-        </a>
+
+        <div className="flex shrink-0 items-center gap-2">
+          {confirmingDelete ? (
+            <div className="flex items-center gap-1">
+              <Button
+                size="sm"
+                variant="danger"
+                className="h-6 rounded-full px-2 text-[11px]"
+                onPress={() => {
+                  setConfirmingDelete(false);
+                  onDelete(item);
+                }}
+              >
+                确认删除
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                className="h-6 rounded-full px-1.5 text-[11px]"
+                onPress={() => setConfirmingDelete(false)}
+              >
+                取消
+              </Button>
+            </div>
+          ) : (
+            <>
+              <Button
+                isIconOnly
+                size="sm"
+                variant="ghost"
+                aria-label={`删除「${item.title_zh || item.title_en}」`}
+                onPress={() => setConfirmingDelete(true)}
+                className="size-6 min-w-6 rounded-full text-[var(--muted)] opacity-60 hover:opacity-100 hover:text-red-500 transition-opacity"
+              >
+                <Trash2 className="size-3.5" />
+              </Button>
+              <a
+                href={item.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex shrink-0 items-center gap-0.5 text-[var(--muted)] hover:text-[var(--foreground)] transition-colors"
+                aria-label={`访问 ${item.source_name} 原文`}
+              >
+                <span>原文</span>
+                <ArrowUpRight className="size-3.5" />
+              </a>
+            </>
+          )}
+        </div>
       </div>
     </Card>
   );

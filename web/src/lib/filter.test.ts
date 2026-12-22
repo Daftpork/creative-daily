@@ -118,4 +118,31 @@ describe('TC-3: 全历史归档检索与多维筛选', () => {
     });
     expect(savedRes.items.map((i) => i.id)).toEqual(['b2', 'c3']);
   });
+
+  it('手动删除/隐藏的条目会在所有视图和全局搜索中被排除', () => {
+    const hidden = new Set(['a1', 'c3']);
+    const allRes = filterItems(MOCK_ITEMS, {
+      viewMode: 'all',
+      selectedDate: '2026-12-22',
+      query: '',
+      category: 'ALL',
+      sourceId: 'ALL',
+      mediaType: 'all',
+      savedIds: new Set(['a1', 'b2']),
+      hiddenIds: hidden,
+    });
+    expect(allRes.items.map((i) => i.id)).toEqual(['b2']);
+
+    const searchRes = filterItems(MOCK_ITEMS, {
+      viewMode: 'day',
+      selectedDate: '2026-12-22',
+      query: '瑞士',
+      category: 'ALL',
+      sourceId: 'ALL',
+      mediaType: 'all',
+      savedIds: new Set(),
+      hiddenIds: hidden,
+    });
+    expect(searchRes.items).toEqual([]);
+  });
 });
