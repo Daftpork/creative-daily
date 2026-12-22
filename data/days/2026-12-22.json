@@ -1,7 +1,22 @@
 {
   "date": "2026-12-22",
-  "count": 16,
+  "count": 17,
   "items": [
+    {
+      "id": "351110a9ed49",
+      "url": "https://officialmymind.substack.com/p/less-doomscrolling-more-bloomscrolling",
+      "title_zh": "欢迎来到思维宫殿",
+      "title_en": "Welcome to The Mind Palace",
+      "summary_zh": "这是一则来自 mymind 的订阅欢迎信息，向订阅《The Mind Palace》的读者致谢。",
+      "category": "影像与文化",
+      "source_id": "mymind",
+      "source_name": "mymind",
+      "media_type": "article",
+      "published_at": "2026-12-22T08:08:26+00:00",
+      "thumb_path": "thumbs/351110a9ed49.webp",
+      "cover_url": "https://substackcdn.com/image/fetch/$s_!RGc9!,w_1100,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F45ca31ac-40aa-41a5-aed7-f9ba7f9c4b58_2168x1633.jpeg",
+      "collected_date": "2026-12-22"
+    },
     {
       "id": "7cba21532119",
       "url": "https://recent.design/i/xxyop1c-tech-tools-as-floppy-disks",
