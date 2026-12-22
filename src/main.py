@@ -124,8 +124,9 @@ async def run_pipeline(args: argparse.Namespace) -> dict:
         save_day_archive(today, enriched)
         for it in enriched:
             seen.add(it["url"])
-        if not args.no_save_state:
-            save_seen(seen)
+    # 即使本轮没有新内容也保存（列表页旧链接、已处理邮件等标记都在 seen 里）
+    if not args.no_save_state:
+        save_seen(seen)
 
     if not args.no_save_state and not meta.get("cutoff_floor"):
         meta["cutoff_floor"] = cutoff_floor.isoformat()

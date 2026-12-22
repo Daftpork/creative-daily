@@ -17,6 +17,15 @@
    - `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`（任意 OpenAI 兼容接口；可选填 `LLM_FALLBACK_*` 备用）
 3. 在 `Actions → Creative Daily` 点一次 **Run workflow** 验证即可，之后每周一至周五早上 8:00 自动运行。
 
+## 邮件订阅源（mymind / Creative Review / Le Cinéma Club / BOOOOOOOM）
+
+这几个站拦截云机房 IP 或开了人机验证，所以改为读取它们的官方邮件订阅：
+
+- 用专用 Gmail 订阅这 4 份邮件，GitHub Actions 每天通过 IMAP **只读**访问该邮箱，把邮件拆成画廊条目。
+- 退订、偏好设置等链接一律不访问；邮件不会被标记已读、删除或移动。
+- 需要的 Secrets：`NEWSLETTER_IMAP_USER`（邮箱地址）、`NEWSLETTER_IMAP_PASSWORD`（Gmail 应用专用密码）。
+- 识别规则在 `sources.json` 里（`from_contains` 匹配发件人，`target_hosts` + `link_pattern` 过滤文章链接）。
+
 ## 本地使用与同步 Chrome 书签
 
 ```bash

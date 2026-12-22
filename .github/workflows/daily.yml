@@ -60,6 +60,8 @@ jobs:
           LIAOBOTS_API_KEY: ${{ secrets.LIAOBOTS_API_KEY }}
           LIAOBOTS_BASE_URL: ${{ secrets.LIAOBOTS_BASE_URL }}
           LIAOBOTS_MODEL: ${{ secrets.LIAOBOTS_MODEL }}
+          NEWSLETTER_IMAP_USER: ${{ secrets.NEWSLETTER_IMAP_USER }}
+          NEWSLETTER_IMAP_PASSWORD: ${{ secrets.NEWSLETTER_IMAP_PASSWORD }}
         run: python -m src.main --no-notify
 
       - name: Commit archive & state

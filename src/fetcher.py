@@ -690,6 +690,7 @@ async def fetch_all_sources(
     }
     health_map: dict[str, dict[str, Any]] = {}
     active_sources: list[dict[str, Any]] = []
+    newsletter_sources: list[dict[str, Any]] = []
 
     for src in sources:
         if src.get("type") == "manual_link":
@@ -699,6 +700,8 @@ async def fetch_all_sources(
                 "new_count": 0,
                 "error": src.get("note", ""),
             }
+        elif src.get("type") == "newsletter":
+            newsletter_sources.append(src)
         else:
             active_sources.append(src)
 
@@ -744,6 +747,23 @@ async def fetch_all_sources(
             if extra_seen:
                 seen.update(extra_seen)
             for item in items:
+                if item["url"] not in dedup_urls:
+                    dedup_urls.add(item["url"])
+                    all_items.append(item)
+
+        if newsletter_sources:
+            from src.newsletter import fetch_newsletter_sources
+
+            nl_items, nl_health, nl_keys = await fetch_newsletter_sources(
+                client,
+                newsletter_sources,
+                seen,
+                max_per_source=max_per_source,
+                now_utc=now_utc,
+            )
+            health_map.update(nl_health)
+            seen.update(nl_keys)
+            for item in nl_items:
                 if item["url"] not in dedup_urls:
                     dedup_urls.add(item["url"])
                     all_items.append(item)

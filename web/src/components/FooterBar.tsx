@@ -34,7 +34,7 @@ export function FooterBar({ sources, health, generatedAt }: FooterBarProps) {
                 书签直达
               </h2>
               <p className="mt-0.5 text-xs text-[var(--muted)]">
-                以下站点启用了 Cloudflare 人机验证，保留一键直达入口方便顺手逛
+                以下站点暂时无法自动采集，保留一键直达入口方便顺手逛
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-2">

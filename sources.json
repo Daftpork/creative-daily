@@ -94,8 +94,12 @@
       "id": "mymind",
       "name": "mymind",
       "home_url": "https://officialmymind.substack.com/",
-      "type": "rss",
-      "feed_url": "https://officialmymind.substack.com/feed",
+      "type": "newsletter",
+      "mode": "single",
+      "from_contains": ["mymind"],
+      "target_hosts": ["officialmymind.substack.com"],
+      "link_pattern": "^/p/[^/]+",
+      "note": "邮件订阅接入（站点拦截云机房 IP）",
       "default_category": "视觉艺术",
       "media_type": "article"
     },
@@ -128,12 +132,12 @@
       "id": "creative-review",
       "name": "Creative Review",
       "home_url": "https://www.creativereview.co.uk/",
-      "type": "html_list",
-      "list_url": "https://www.creativereview.co.uk/",
-      "link_pattern": "^/article/[^/?#]+/[^/?#]+$",
-      "prefer_img_pattern": "ArticleImage",
-      "strip_title_suffix": " - Creative Review",
-      "init_limit": 3,
+      "type": "newsletter",
+      "mode": "multi",
+      "from_contains": ["creative review", "creativereview"],
+      "target_hosts": ["creativereview.co.uk"],
+      "link_pattern": "^/article/",
+      "note": "邮件订阅接入（站点拦截云机房 IP）",
       "default_category": "设计与插画",
       "media_type": "article"
     },
@@ -153,21 +157,29 @@
     {
       "id": "le-cinema-club",
       "name": "Le Cinéma Club",
-      "home_url": "https://www.lecinemaclub.com/now-showing/variety/",
-      "type": "page_og",
-      "page_url": "https://www.lecinemaclub.com/",
+      "home_url": "https://www.lecinemaclub.com/",
+      "type": "newsletter",
+      "mode": "single",
+      "from_contains": ["cinéma club", "cinema club", "lecinemaclub"],
+      "target_hosts": ["lecinemaclub.com"],
+      "link_pattern": "^/[a-z0-9-]+/[^/]+",
+      "note": "邮件订阅接入（每周五一部免费影片）",
       "default_category": "短片与动画",
-      "media_type": "video",
-      "optional": true
+      "media_type": "video"
     },
     {
       "id": "booooooom",
       "name": "BOOOOOOOM",
       "home_url": "https://www.booooooom.com/",
-      "type": "manual_link",
+      "type": "newsletter",
+      "mode": "multi",
+      "from_contains": ["booooooom"],
+      "target_hosts": ["booooooom.com"],
+      "video_hosts": ["tv.booooooom.com"],
+      "link_pattern": "^/\\d{4}/\\d{2}/\\d{2}/[^/]+",
+      "note": "邮件订阅接入（Secret Email Club 周刊）",
       "default_category": "视觉艺术",
-      "media_type": "article",
-      "note": "站点启用 Cloudflare 验证，保留直达入口"
+      "media_type": "article"
     },
     {
       "id": "booooooom-tv",
@@ -176,7 +188,7 @@
       "type": "manual_link",
       "default_category": "短片与动画",
       "media_type": "video",
-      "note": "站点启用 Cloudflare 验证，保留直达入口"
+      "note": "没有单独的邮件订阅，BOOOOOOOM 周刊里的短片会自动收录"
     },
     {
       "id": "directors-library",

@@ -20,7 +20,7 @@ export interface SourceMeta {
   id: string;
   name: string;
   home_url: string;
-  type: 'rss' | 'html_list' | 'page_og' | 'manual_link';
+  type: 'rss' | 'html_list' | 'page_og' | 'newsletter' | 'manual_link';
   media_type: MediaType;
   note?: string;
 }
