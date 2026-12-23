@@ -304,13 +304,13 @@ async def test_tc6_bark_payload_and_anti_regression() -> None:
     payload = build_bark_payload(
         "2026-12-22",
         items,
-        site_url="https://user.github.io/creative-daily/",
+        site_url="https://user.github.io/pebble/",
         group="Pebble",
     )
     assert payload["title"] == "Pebble · 12/22"
     assert "今日收录 3 条新内容" in payload["body"]
     assert "短片与动画 2" in payload["body"]
-    assert payload["url"] == "https://user.github.io/creative-daily/?date=2026-12-22"
+    assert payload["url"] == "https://user.github.io/pebble/?date=2026-12-22"
     assert payload["group"] == "Pebble"
 
     # 验证各种常见 Bark 粘贴格式均可自动规范化

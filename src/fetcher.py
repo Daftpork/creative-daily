@@ -22,7 +22,7 @@ from PIL import Image
 from src.config import THUMBS_DIR
 from src.state import canonicalize_url
 
-logger = logging.getLogger("creative_daily.fetcher")
+logger = logging.getLogger("pebble.fetcher")
 
 USER_AGENT = (
     "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) "

@@ -1,4 +1,4 @@
-"""每日创意审美画报主入口。
+"""Pebble 主入口。
 
 用法：
     python -m src.main                # 完整流水线（抓取 → WebP 缓存 → 翻译摘要 → 归档导出 → Bark 推送）
@@ -44,7 +44,7 @@ logging.basicConfig(
     format="%(asctime)s [%(levelname)s] %(name)s: %(message)s",
     datefmt="%H:%M:%S",
 )
-logger = logging.getLogger("creative_daily")
+logger = logging.getLogger("pebble")
 
 
 def _write_github_outputs(date_str: str, new_count: int, *, skipped: bool = False) -> None:
@@ -199,7 +199,7 @@ async def run_pipeline(args: argparse.Namespace) -> dict:
 
 
 def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(description="每日创意审美画报采集与构建工具")
+    parser = argparse.ArgumentParser(description="Pebble 采集与构建工具")
     parser.add_argument("--date", default="", help="指定归档日期 YYYY-MM-DD（默认北京时间今天）")
     parser.add_argument("--days", type=int, default=3, help="首次冷启动回溯天数（默认 3）")
     parser.add_argument("--max-per-source", type=int, default=8, help="单源单次最多采集条数（默认 8）")

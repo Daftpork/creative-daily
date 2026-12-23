@@ -12,7 +12,7 @@ import httpx
 
 from src.config import DEFAULT_CATEGORIES
 
-logger = logging.getLogger("creative_daily.enricher")
+logger = logging.getLogger("pebble.enricher")
 
 _EDITORIAL_PREFIX_RE = re.compile(
     r"^(?:摘要|内容摘要|中文摘要|简介|导读|编辑导读|推荐理由)\s*[:：]\s*"

@@ -30,7 +30,7 @@ from bs4 import BeautifulSoup
 
 from src.state import canonicalize_url
 
-logger = logging.getLogger("creative_daily.newsletter")
+logger = logging.getLogger("pebble.newsletter")
 
 DEFAULT_IMAP_HOST = "imap.gmail.com"
 

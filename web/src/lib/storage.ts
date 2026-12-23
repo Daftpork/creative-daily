@@ -1,10 +1,13 @@
 import type { GalleryItem } from './types';
 
-const FAVORITES_KEY = 'creative_daily_favorites_v1';
-const DELETED_KEY = 'creative_daily_deleted_v1';
-const GH_SYNC_KEY = 'creative_daily_gh_sync_v1';
+const FAVORITES_KEY = 'pebble_favorites_v1';
+const LEGACY_FAVORITES_KEY = 'creative_daily_favorites_v1';
+const DELETED_KEY = 'pebble_deleted_v1';
+const LEGACY_DELETED_KEY = 'creative_daily_deleted_v1';
+const GH_SYNC_KEY = 'pebble_gh_sync_v1';
+const LEGACY_GH_SYNC_KEY = 'creative_daily_gh_sync_v1';
 
-export const DEFAULT_GH_REPO = 'Daftpork/creative-daily';
+export const DEFAULT_GH_REPO = 'Daftpork/pebble';
 
 export interface GitHubSyncConfig {
   repo: string;
@@ -14,7 +17,9 @@ export interface GitHubSyncConfig {
 export function loadFavoriteIds(): Set<string> {
   if (typeof window === 'undefined') return new Set();
   try {
-    const raw = window.localStorage.getItem(FAVORITES_KEY);
+    const raw =
+      window.localStorage.getItem(FAVORITES_KEY) ??
+      window.localStorage.getItem(LEGACY_FAVORITES_KEY);
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -38,7 +43,9 @@ export function saveFavoriteIds(ids: Set<string>): void {
 export function loadDeletedIds(): Set<string> {
   if (typeof window === 'undefined') return new Set();
   try {
-    const raw = window.localStorage.getItem(DELETED_KEY);
+    const raw =
+      window.localStorage.getItem(DELETED_KEY) ??
+      window.localStorage.getItem(LEGACY_DELETED_KEY);
     if (!raw) return new Set();
     const parsed = JSON.parse(raw);
     if (Array.isArray(parsed)) {
@@ -64,11 +71,17 @@ export function loadGitHubSyncConfig(): GitHubSyncConfig {
     return { repo: DEFAULT_GH_REPO, token: '' };
   }
   try {
-    const raw = window.localStorage.getItem(GH_SYNC_KEY);
+    const raw =
+      window.localStorage.getItem(GH_SYNC_KEY) ??
+      window.localStorage.getItem(LEGACY_GH_SYNC_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Partial<GitHubSyncConfig>;
+      let repo = (parsed.repo || DEFAULT_GH_REPO).trim() || DEFAULT_GH_REPO;
+      if (repo === 'Daftpork/creative-daily') {
+        repo = DEFAULT_GH_REPO;
+      }
       return {
-        repo: (parsed.repo || DEFAULT_GH_REPO).trim() || DEFAULT_GH_REPO,
+        repo,
         token: (parsed.token || '').trim(),
       };
     }

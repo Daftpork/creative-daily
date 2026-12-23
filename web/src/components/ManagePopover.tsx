@@ -96,7 +96,7 @@ export function ManagePopover({
             <div className="space-y-2">
               <TextField fullWidth value={repo} onChange={setRepo}>
                 <Label className="text-xs">GitHub 仓库</Label>
-                <Input placeholder="Daftpork/creative-daily" />
+                <Input placeholder="Daftpork/pebble" />
               </TextField>
 
               <TextField fullWidth value={token} onChange={setToken}>

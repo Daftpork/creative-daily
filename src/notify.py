@@ -10,7 +10,7 @@ from urllib.parse import urlparse
 
 import httpx
 
-logger = logging.getLogger("creative_daily.notify")
+logger = logging.getLogger("pebble.notify")
 
 
 def normalize_bark_endpoint(raw: str, default_server: str = "https://api.day.app") -> str | None:

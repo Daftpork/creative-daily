@@ -15,7 +15,7 @@
 2. **在 `Settings → Secrets and variables → Actions → Secrets` 填入**：
    - `BARK_URL`（你的 Bark 推送地址，如 `https://api.day.app/你的Key`；也可以拆填 `BARK_KEY`）
    - `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`（任意 OpenAI 兼容接口；可选填 `LLM_FALLBACK_*` 备用）
-3. 在 `Actions → Creative Daily` 点一次 **Run workflow** 验证即可，之后每周一至周五早上 7:00 自动运行。
+3. 在 `Actions → Pebble Daily` 点一次 **Run workflow** 验证即可，之后每周一至周五早上 7:00 自动运行。
 
 ## 邮件订阅源（mymind / Le Cinéma Club）
 

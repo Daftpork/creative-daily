@@ -1,4 +1,4 @@
-name: Creative Daily
+name: Pebble Daily
 
 on:
   schedule:
@@ -25,7 +25,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: creative-daily
+  group: pebble-daily
   cancel-in-progress: false
 
 jobs:
@@ -75,7 +75,7 @@ jobs:
       - name: Commit archive & state
         if: ${{ steps.collect.outputs.skipped != 'true' }}
         run: |
-          git config user.name "creative-daily-bot"
+          git config user.name "pebble-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/ state/ || true
           git diff --cached --quiet && echo "No archive changes to commit" && exit 0

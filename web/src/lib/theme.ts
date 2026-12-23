@@ -1,11 +1,14 @@
 export type ThemeMode = 'light' | 'dark';
 
-const THEME_STORAGE_KEY = 'creative_daily_theme_v1';
+const THEME_STORAGE_KEY = 'pebble_theme_v1';
+const LEGACY_THEME_STORAGE_KEY = 'creative_daily_theme_v1';
 
 export function getInitialTheme(): ThemeMode {
   if (typeof window === 'undefined') return 'light';
   try {
-    const saved = window.localStorage.getItem(THEME_STORAGE_KEY);
+    const saved =
+      window.localStorage.getItem(THEME_STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'dark') {
       return saved;
     }

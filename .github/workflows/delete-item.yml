@@ -19,7 +19,7 @@ permissions:
   id-token: write
 
 concurrency:
-  group: creative-daily
+  group: pebble-daily
   cancel-in-progress: false
 
 jobs:
@@ -53,7 +53,7 @@ jobs:
         env:
           ITEM_ID: ${{ inputs.item_id }}
         run: |
-          git config user.name "creative-daily-bot"
+          git config user.name "pebble-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add -A data/ state/ || true
           git diff --cached --quiet && echo "No changes to commit" && exit 0

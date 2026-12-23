@@ -1,7 +1,7 @@
 [project]
-name = "creative-daily"
+name = "pebble"
 version = "0.1.0"
-description = "工作日创意审美内容收集器与 HeroUI 静态视觉画廊"
+description = "Pebble — 工作日创意审美内容收集器与 HeroUI 静态视觉画廊"
 requires-python = ">=3.11"
 dependencies = [
     "httpx>=0.28.0",
