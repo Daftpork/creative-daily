@@ -69,7 +69,7 @@ export function HeaderBar({
                 </Chip>
               </div>
               <p className="mt-1 text-[11px] tracking-wide text-[var(--muted)]">
-                CREATIVE DAILY · 工作日 08:00 自动归档
+                CREATIVE DAILY · 工作日 07:00 自动归档
               </p>
             </div>
           </div>

@@ -335,10 +335,10 @@ async def test_tc6_bark_payload_and_anti_regression() -> None:
         assert "webbrowser.open" not in text
         assert "from flask" not in text
 
-    # 防退化：GitHub Actions 仅周一至周五早 8 点窗口触发（避开 UTC 00:00 高峰 + 兜底双 cron）
+    # 防退化：GitHub Actions 仅周一至周五早 7 点窗口触发（避开 UTC 00:00 高峰 + 兜底双 cron）
     wf_text = (ROOT / ".github" / "workflows" / "daily.yml").read_text(encoding="utf-8")
-    assert 'cron: "37 23 * * 0-4"' in wf_text
-    assert 'cron: "23 0 * * 1-5"' in wf_text
+    assert 'cron: "51 22 * * 0-4"' in wf_text
+    assert 'cron: "23 23 * * 0-4"' in wf_text
     assert "--skip-if-ran-today" in wf_text
     assert "actions/deploy-pages@v4" in wf_text
     assert "notify-bark:" in wf_text

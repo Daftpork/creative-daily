@@ -1,6 +1,6 @@
 # 每日创意画报 · Creative Daily
 
-周一到周五每天早上 8:00 自动收集你 Chrome「创意审美设计」书签夹的新更新，生成带完整历史和全局搜索的 HeroUI 静态视觉画廊，并通过 Bark 推送到手机，点一下直接开逛。
+周一到周五每天早上 7:00 自动收集你 Chrome「创意审美设计」书签夹的新更新，生成带完整历史和全局搜索的 HeroUI 静态视觉画廊，并通过 Bark 推送到手机，点一下直接开逛。
 
 ## 核心特点
 
@@ -15,7 +15,7 @@
 2. **在 `Settings → Secrets and variables → Actions → Secrets` 填入**：
    - `BARK_URL`（你的 Bark 推送地址，如 `https://api.day.app/你的Key`；也可以拆填 `BARK_KEY`）
    - `LLM_API_KEY`、`LLM_BASE_URL`、`LLM_MODEL`（任意 OpenAI 兼容接口；可选填 `LLM_FALLBACK_*` 备用）
-3. 在 `Actions → Creative Daily` 点一次 **Run workflow** 验证即可，之后每周一至周五早上 8:00 自动运行。
+3. 在 `Actions → Creative Daily` 点一次 **Run workflow** 验证即可，之后每周一至周五早上 7:00 自动运行。
 
 ## 邮件订阅源（mymind / Le Cinéma Club）
 
