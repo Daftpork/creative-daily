@@ -47,7 +47,7 @@ logging.basicConfig(
 logger = logging.getLogger("creative_daily")
 
 
-def _write_github_outputs(date_str: str, new_count: int) -> None:
+def _write_github_outputs(date_str: str, new_count: int, *, skipped: bool = False) -> None:
     gh_out = os.getenv("GITHUB_OUTPUT", "").strip()
     if not gh_out:
         return
@@ -55,6 +55,7 @@ def _write_github_outputs(date_str: str, new_count: int) -> None:
         with Path(gh_out).open("a", encoding="utf-8") as fh:
             fh.write(f"date={date_str}\n")
             fh.write(f"new_count={new_count}\n")
+            fh.write(f"skipped={'true' if skipped else 'false'}\n")
     except Exception as exc:
         logger.warning("写入 GITHUB_OUTPUT 失败: %s", exc)
 
@@ -106,6 +107,12 @@ async def run_pipeline(args: argparse.Namespace) -> dict:
 
     seen = load_seen()
     meta = load_meta()
+
+    if args.skip_if_ran_today and meta.get("last_scheduled_date") == today:
+        logger.info("今日 (%s) 定时任务已完成，本次兜底调度直接跳过", today)
+        _write_github_outputs(today, 0, skipped=True)
+        return {"date": today, "new_count": 0, "skipped": True, "notified": False}
+
     cold_start = len(seen) == 0 and not meta.get("cutoff_floor")
     now_utc = datetime.now(timezone.utc)
     if meta.get("cutoff_floor"):
@@ -149,10 +156,17 @@ async def run_pipeline(args: argparse.Namespace) -> dict:
     if not args.no_save_state:
         save_seen(seen)
 
-    if not args.no_save_state and not meta.get("cutoff_floor"):
-        meta["cutoff_floor"] = cutoff_floor.isoformat()
-        meta["initialized_at"] = now_utc.isoformat()
-        save_meta(meta)
+    if not args.no_save_state:
+        meta_changed = False
+        if not meta.get("cutoff_floor"):
+            meta["cutoff_floor"] = cutoff_floor.isoformat()
+            meta["initialized_at"] = now_utc.isoformat()
+            meta_changed = True
+        if args.mark_scheduled:
+            meta["last_scheduled_date"] = today
+            meta_changed = True
+        if meta_changed:
+            save_meta(meta)
 
     prev_health = load_health()
     merged_health = update_health(prev_health, run_health, checked_at)
@@ -196,6 +210,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--no-llm", action="store_true", help="跳过大模型翻译与摘要（使用降级模式）")
     parser.add_argument("--no-thumbs", action="store_true", help="跳过 WebP 封面下载缓存")
     parser.add_argument("--no-save-state", action="store_true", help="不写入 state/seen.json 与 health.json")
+    parser.add_argument("--skip-if-ran-today", action="store_true", help="若今天已执行过定时采集则直接跳过（用于双定时兜底）")
+    parser.add_argument("--mark-scheduled", action="store_true", help="记录今日已完成定时采集")
     parser.add_argument("--build-only", action="store_true", help="仅重建 web/public/data/archive.json 与缩略图")
     parser.add_argument("--delete-id", default="", help="永久删除指定条目 ID 及其缩略图，并重建归档索引")
     return parser.parse_args()

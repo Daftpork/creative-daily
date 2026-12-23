@@ -2,8 +2,10 @@ name: Creative Daily
 
 on:
   schedule:
-    # UTC 周日～周四 23:53 = 北京时间周一～周五 07:53（避开整点拥堵，准点落在 08:00 前后）
-    - cron: "53 23 * * 0-4"
+    # 主触发：UTC 周日～周四 23:37 = 北京时间周一～周五 07:37（避开 23:50～00:15 全球午夜高峰）
+    - cron: "37 23 * * 0-4"
+    # 兜底触发：UTC 周一～周五 00:23 = 北京时间周一～周五 08:23（若主触发被 GitHub 丢弃则自动补跑；已跑过则秒跳）
+    - cron: "23 0 * * 1-5"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -32,6 +34,7 @@ jobs:
     outputs:
       date: ${{ steps.collect.outputs.date }}
       new_count: ${{ steps.collect.outputs.new_count }}
+      skipped: ${{ steps.collect.outputs.skipped }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -62,19 +65,26 @@ jobs:
           LIAOBOTS_MODEL: ${{ secrets.LIAOBOTS_MODEL }}
           NEWSLETTER_IMAP_USER: ${{ secrets.NEWSLETTER_IMAP_USER }}
           NEWSLETTER_IMAP_PASSWORD: ${{ secrets.NEWSLETTER_IMAP_PASSWORD }}
-        run: python -m src.main --no-notify
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            python -m src.main --no-notify --skip-if-ran-today --mark-scheduled
+          else
+            python -m src.main --no-notify
+          fi
 
       - name: Commit archive & state
+        if: ${{ steps.collect.outputs.skipped != 'true' }}
         run: |
           git config user.name "creative-daily-bot"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add data/ state/ || true
           git diff --cached --quiet && echo "No archive changes to commit" && exit 0
-          git commit -m "chore(daily): archive ${{ steps.collect.outputs.date }} (+${{ steps.collect.outputs.new_count }}) [skip ci]"
+          git commit -m "chore(daily): archive ${{ steps.collect.outputs.date }} (+${{ steps.collect.outputs.new_count }})"
           git pull --rebase --autostash origin ${{ github.ref_name }} || true
           git push
 
       - name: Setup Node.js
+        if: ${{ steps.collect.outputs.skipped != 'true' }}
         uses: actions/setup-node@v4
         with:
           node-version: "22"
@@ -82,6 +92,7 @@ jobs:
           cache-dependency-path: web/package-lock.json
 
       - name: Build HeroUI static gallery
+        if: ${{ steps.collect.outputs.skipped != 'true' }}
         working-directory: web
         run: |
           npm ci
@@ -89,12 +100,14 @@ jobs:
           touch dist/.nojekyll
 
       - name: Upload GitHub Pages artifact
+        if: ${{ steps.collect.outputs.skipped != 'true' }}
         uses: actions/upload-pages-artifact@v3
         with:
           path: web/dist
 
   deploy-pages:
     needs: collect-and-build
+    if: ${{ needs.collect-and-build.outputs.skipped != 'true' }}
     runs-on: ubuntu-latest
     environment:
       name: github-pages
@@ -108,7 +121,7 @@ jobs:
 
   notify-bark:
     needs: [collect-and-build, deploy-pages]
-    if: ${{ (needs.collect-and-build.outputs.new_count != '0' || inputs.force_notify == true) && inputs.dry_run != true }}
+    if: ${{ needs.collect-and-build.outputs.skipped != 'true' && (needs.collect-and-build.outputs.new_count != '0' || inputs.force_notify == true) && inputs.dry_run != true }}
     runs-on: ubuntu-latest
     steps:
       - name: Checkout latest archive
