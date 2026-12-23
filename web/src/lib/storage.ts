@@ -140,7 +140,7 @@ export async function triggerCloudDelete(
 export function exportFavoritesAsMarkdown(items: GalleryItem[]): void {
   if (!items.length) return;
   const lines = [
-    '# 我的创意审美收藏',
+    '# Pebble 收藏',
     '',
     ...items.map((it) => {
       const title = it.title_zh !== it.title_en ? `${it.title_zh}（${it.title_en}）` : it.title_en;
@@ -153,7 +153,7 @@ export function exportFavoritesAsMarkdown(items: GalleryItem[]): void {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `creative-daily-favorites-${new Date().toISOString().slice(0, 10)}.md`;
+  a.download = `pebble-favorites-${new Date().toISOString().slice(0, 10)}.md`;
   a.click();
   URL.revokeObjectURL(url);
 }

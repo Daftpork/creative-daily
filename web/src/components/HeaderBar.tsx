@@ -59,7 +59,7 @@ export function HeaderBar({
           <div className="flex items-center gap-3">
             <img
               src={logoImg}
-              alt="Logo"
+              alt="Pebble"
               className={`h-7 w-auto shrink-0 object-contain select-none ${
                 theme === 'dark' ? 'invert opacity-92' : ''
               }`}
@@ -67,14 +67,14 @@ export function HeaderBar({
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-semibold tracking-tight leading-none">
-                  每日创意画报
+                  Pebble
                 </h1>
                 <Chip size="sm" variant="secondary" className="hidden sm:inline-flex text-[11px]">
                   {totalDays} 期 · {totalItems} 条归档
                 </Chip>
               </div>
               <p className="mt-1 text-[11px] tracking-wide text-[var(--muted)]">
-                CREATIVE DAILY · 工作日 07:00 自动归档
+                工作日 07:00 自动归档
               </p>
             </div>
           </div>

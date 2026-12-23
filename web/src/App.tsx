@@ -268,7 +268,7 @@ export function App() {
     return (
       <div className="flex min-h-screen flex-col items-center justify-center gap-3">
         <Spinner size="lg" />
-        <p className="text-sm text-[var(--muted)]">正在加载创意画报归档…</p>
+        <p className="text-sm text-[var(--muted)]">正在加载 Pebble 归档…</p>
       </div>
     );
   }

@@ -54,7 +54,7 @@ def build_bark_payload(
     items: list[dict[str, Any]],
     *,
     site_url: str = "",
-    group: str = "创意画报",
+    group: str = "Pebble",
     sound: str = "",
     icon: str = "",
 ) -> dict[str, Any]:
@@ -64,15 +64,17 @@ def build_bark_payload(
     cat_summary = " · ".join(f"{cat} {cnt}" for cat, cnt in cat_counts.most_common(4))
 
     payload: dict[str, Any] = {
-        "title": f"每日创意画报 · {short_date}",
+        "title": f"Pebble · {short_date}",
         "body": f"今日收录 {len(items)} 条新内容\n{cat_summary}" if cat_summary else f"今日收录 {len(items)} 条新内容",
-        "group": group or "创意画报",
+        "group": group or "Pebble",
         "isArchive": "1",
     }
 
     clean_site = site_url.strip().rstrip("/")
     if clean_site:
         payload["url"] = f"{clean_site}/?date={date_str}"
+        if not icon.strip():
+            payload["icon"] = f"{clean_site}/favicon.png"
     if sound.strip():
         payload["sound"] = sound.strip()
     if icon.strip():
@@ -92,7 +94,7 @@ async def send_bark_notification(
         return False
 
     site_url = os.getenv("SITE_URL", "").strip()
-    group = os.getenv("BARK_GROUP", "创意画报").strip() or "创意画报"
+    group = os.getenv("BARK_GROUP", "Pebble").strip() or "Pebble"
     sound = os.getenv("BARK_SOUND", "").strip()
     icon = os.getenv("BARK_ICON", "").strip()
     payload = build_bark_payload(
