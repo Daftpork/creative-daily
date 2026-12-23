@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Button, Chip, SearchField } from '@heroui/react';
-import { Moon, Sparkles, Sun } from 'lucide-react';
+import { Moon, Sun } from 'lucide-react';
+import logoImg from '../assets/logo.png';
 import type { GitHubSyncConfig } from '../lib/storage';
 import type { ThemeMode } from '../lib/theme';
 import type { GalleryItem } from '../lib/types';
@@ -55,10 +56,14 @@ export function HeaderBar({
       <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-6">
         {/* 品牌标题与归档计数 */}
         <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-8 items-center justify-center rounded-xl bg-[var(--foreground)] text-[var(--background)]">
-              <Sparkles className="size-4" />
-            </div>
+          <div className="flex items-center gap-3">
+            <img
+              src={logoImg}
+              alt="Logo"
+              className={`h-7 w-auto shrink-0 object-contain select-none ${
+                theme === 'dark' ? 'invert opacity-92' : ''
+              }`}
+            />
             <div>
               <div className="flex items-center gap-2">
                 <h1 className="text-base font-semibold tracking-tight leading-none">
